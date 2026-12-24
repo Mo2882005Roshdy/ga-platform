@@ -1,0 +1,10 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { --gold-gradient: linear-gradient(135deg,#D4AF37,#F2D27A 50%,#B8922A); }
+body { @apply bg-bg text-ink antialiased; }
+html[lang="ar"] body { @apply font-ar; } html[lang="en"] body { @apply font-en; }
+:focus-visible { outline: 2px solid #F2D27A; outline-offset: 3px; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-bold transition-colors; }
+.btn-gold { background: var(--gold-gradient); @apply text-bg hover:brightness-110; }
+.btn-line { @apply border border-gold/60 text-gold2 hover:bg-gold/10; }
+.card { @apply rounded-xl border border-white/10 bg-bg2 p-6; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
