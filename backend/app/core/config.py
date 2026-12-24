@@ -18,5 +18,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+    admin_email: str = ""
+    admin_password: str = ""
 
 settings = Settings()
