@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
-import { api, MediaItem } from "../lib/api";
+import { api, MediaItem, mediaUrl } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Badge, Notice, Skeleton } from "../components/ui";
 
@@ -26,7 +26,7 @@ export default function Gallery() {
       {q.isLoading ? <Skeleton /> : q.isError ? <Notice tone="bad" title={x("تعذّر تحميل المعرض", "Could not load gallery")} body="" /> : q.data!.length === 0 ? <Notice title={x("لا توجد وسائط بعد", "No media yet")} body={x("ستظهر الصور هنا عند رفعها من لوحة الأدمن.", "Images appear here once uploaded from the admin panel.")} /> :
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{q.data!.map((m) => { const idx = images.findIndex((z) => z.id === m.id); return (
           <figure key={m.id} className="card !p-3">
-            {m.kind === "image" ? <button onClick={() => setOpen(idx)} className="block w-full overflow-hidden rounded-lg" aria-label={m.title}><img src={m.src} alt={m.title} loading="lazy" className="aspect-[4/3] w-full object-cover" /></button>
+            {m.kind === "image" ? <button onClick={() => setOpen(idx)} className="block w-full overflow-hidden rounded-lg" aria-label={m.title}><img src={mediaUrl(m.src)} alt={m.title} loading="lazy" className="aspect-[4/3] w-full object-cover" /></button>
               : <a href={m.src} target="_blank" rel="noopener noreferrer" className="btn btn-line w-full"><ExternalLink size={16} />{x("فتح الفيديو", "Open video")}</a>}
             <figcaption className="mt-3"><b className="text-sm">{m.title}</b><div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-mute"><Badge>{CATS[m.category as keyof typeof CATS]?.[i] ?? m.category}</Badge><time dir="ltr">{new Date(m.created_at).toLocaleDateString()}</time>{m.related_signal_id && <span dir="ltr">#{m.related_signal_id}</span>}</div>
               {m.description && <p className="mt-2 text-sm leading-6 text-mute">{m.description}</p>}</figcaption></figure>); })}</div>}
@@ -34,7 +34,7 @@ export default function Gallery() {
         <button autoFocus className="absolute end-4 top-4 rounded-full bg-bg2 p-2" onClick={() => setOpen(null)} aria-label={x("إغلاق", "Close")}><X /></button>
         {images.length > 1 && <><button className="absolute start-4 rounded-full bg-bg2 p-2" onClick={(e) => { e.stopPropagation(); setOpen((open! - 1 + images.length) % images.length); }} aria-label="prev"><ChevronLeft /></button>
           <button className="absolute end-4 rounded-full bg-bg2 p-2" onClick={(e) => { e.stopPropagation(); setOpen((open! + 1) % images.length); }} aria-label="next"><ChevronRight /></button></>}
-        <div className="max-h-full max-w-5xl text-center" onClick={(e) => e.stopPropagation()}><img src={cur.src} alt={cur.title} className="max-h-[80vh] max-w-full rounded-lg" /><p className="mt-3 text-sm">{cur.title}</p>{cur.description && <p className="text-xs text-mute">{cur.description}</p>}</div></div>}
+        <div className="max-h-full max-w-5xl text-center" onClick={(e) => e.stopPropagation()}><img src={mediaUrl(cur.src)} alt={cur.title} className="max-h-[80vh] max-w-full rounded-lg" /><p className="mt-3 text-sm">{cur.title}</p>{cur.description && <p className="text-xs text-mute">{cur.description}</p>}</div></div>}
     </div>
   );
 }

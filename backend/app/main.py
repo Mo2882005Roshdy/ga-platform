@@ -8,10 +8,13 @@ from app.api.media import router as media_router
 from app.api.market import router as market_router
 from app.core.config import settings
 from app.db import Base, engine
+from app.seed import run as seed_run
 
 Base.metadata.create_all(engine)  # replace with Alembic migrations in production
+seed_run()  # idempotent: ensures instruments and initial summary report exist on fresh DB
 app = FastAPI(title="GA Trading API", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins.split(","), allow_methods=["*"], allow_headers=["*"])
+_origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(router, prefix="/api/v1")
 app.include_router(market_router, prefix="/api/v1")

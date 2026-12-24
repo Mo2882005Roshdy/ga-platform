@@ -26,7 +26,7 @@ export default function Market() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
       <h1 className="text-3xl font-bold">{x("السوق الحي", "Live market")}</h1>
-      {qs.isLoading ? <div className="mt-6"><Skeleton /></div> : qs.isError ? <div className="mt-6"><Notice tone="bad" title={x("تعذّر الاتصال بالخادم", "Could not reach the server")} body={x("تأكد أن الـ API شغال على المنفذ 8000.", "Make sure the API is running on port 8000.")} /></div>
+      {qs.isLoading ? <div className="mt-6"><Skeleton /></div> : qs.isError ? <div className="mt-6"><Notice tone="bad" title={x("تعذّر الاتصال بالخادم", "Could not reach the server")} body={x("تعذّر الاتصال بخادم البيانات حالياً. حاول مرة أخرى بعد لحظات.", "Could not connect to the API server right now. Please try again shortly.")} /></div>
         : off ? <div className="mt-6"><Notice title={x("بيانات السوق غير متاحة", "Market data unavailable")} body={x("لم يتم إعداد مزوّد البيانات. أضف MARKET_DATA_API_KEY (Twelve Data) في ملف .env بالخادم وأعد تشغيله. لن نعرض أي أسعار تقديرية.", "No data provider is configured. Set MARKET_DATA_API_KEY (Twelve Data) in the server .env and restart. We never show estimated prices.")} /></div>
         : <>
           <p className="mt-2 text-xs text-mute">{x("المصدر", "Source")}: {qs.data!.provider} · {x("آخر تحديث", "Last update")}: <time dir="ltr">{qs.data!.updated_at && new Date(qs.data!.updated_at).toLocaleTimeString()}</time></p>

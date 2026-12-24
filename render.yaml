@@ -1,3 +1,9 @@
+databases:
+  - name: ga-db
+    databaseName: ga
+    user: ga
+    plan: free
+
 services:
   - type: web
     name: ga-platform-api
@@ -9,15 +15,17 @@ services:
     dockerCommand: sh -c "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
     envVars:
       - key: DATABASE_URL
-        sync: false # Set PostgreSQL URL (postgresql+psycopg://...) from Neon/Supabase or SQLite
+        fromDatabase:
+          name: ga-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: COOKIE_SECURE
         value: "true"
       - key: FRONTEND_URL
-        sync: false
+        value: https://mo2882005roshdy.github.io/ga-platform
       - key: CORS_ORIGINS
-        sync: false
+        value: https://mo2882005roshdy.github.io
       - key: MARKET_DATA_API_KEY
         sync: false
       - key: TELEGRAM_BOT_TOKEN

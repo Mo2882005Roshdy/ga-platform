@@ -1,4 +1,6 @@
-const BASE = import.meta.env.VITE_API_URL ?? "/api/v1";
+const BASE = (import.meta.env.VITE_API_URL ?? "/api/v1").replace(/\/+$/, "");
+const API_ORIGIN = /^https?:\/\//i.test(BASE) ? new URL(BASE).origin : "";
+export const mediaUrl = (src: string) => (src.startsWith("/") && API_ORIGIN ? `${API_ORIGIN}${src}` : src);
 export async function api<T>(path: string): Promise<T> {
   const r = await fetch(`${BASE}${path}`);
   if (!r.ok) throw new Error(`${r.status}`);
@@ -14,13 +16,13 @@ let accessToken: string | null = null;   // memory only; the refresh token lives
 export const getToken = () => accessToken;
 export const setAccessToken = (t: string | null) => { accessToken = t; };
 export async function refreshSession(): Promise<string | null> {
-  const r = await fetch(`${BASE}/auth/refresh`, { method: "POST" });
+  const r = await fetch(`${BASE}/auth/refresh`, { method: "POST", credentials: "include" });
   return r.ok ? ((await r.json()) as { token: string }).token : null;
 }
-export const logoutServer = () => fetch(`${BASE}/auth/logout`, { method: "POST" }).catch(() => null);
+export const logoutServer = () => fetch(`${BASE}/auth/logout`, { method: "POST", credentials: "include" }).catch(() => null);
 export async function send<T>(path: string, method: "POST", body: unknown): Promise<T> {
   const t = getToken();
-  const r = await fetch(`${BASE}${path}`, { method, headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify(body) });
+  const r = await fetch(`${BASE}${path}`, { method, credentials: "include", headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify(body) });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
     const d = (data as { detail?: unknown }).detail;

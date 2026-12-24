@@ -26,7 +26,8 @@ def _ip(r: Request) -> str: return r.client.host if r.client else "?"
 def _issue(db: Session, user: User, resp: Response) -> dict:
     raw = secrets.token_urlsafe(48)
     db.add(RefreshToken(user_id=user.id, token_hash=_h(raw), expires_at=datetime.utcnow() + timedelta(days=settings.refresh_token_days))); db.commit()
-    resp.set_cookie(COOKIE, raw, httponly=True, secure=settings.cookie_secure, samesite="lax", path=COOKIE_PATH, max_age=settings.refresh_token_days * 86400)
+    _samesite = "none" if settings.cookie_secure else "lax"
+    resp.set_cookie(COOKIE, raw, httponly=True, secure=settings.cookie_secure, samesite=_samesite, path=COOKIE_PATH, max_age=settings.refresh_token_days * 86400)
     return {"token": make_token(user)}
 
 def _email_token(db: Session, user: User, kind: str, hours: int) -> str:
@@ -78,7 +79,8 @@ def logout(response: Response, db: Session = Depends(get_db), refresh_token: str
     if refresh_token:
         row = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == _h(refresh_token)))
         if row: row.revoked = True; db.commit()
-    response.delete_cookie(COOKIE, path=COOKIE_PATH)
+    _samesite = "none" if settings.cookie_secure else "lax"
+    response.delete_cookie(COOKIE, path=COOKIE_PATH, secure=settings.cookie_secure, samesite=_samesite, httponly=True)
     return {"ok": True}
 
 def _use_token(db: Session, raw: str, kind: str) -> User:
